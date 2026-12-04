@@ -112,6 +112,12 @@ The library is laid out like this.
 examples/
     Basic/
         Basic.ino
+    Publish/
+        Publish.ino
+    Subscribe/
+        Subscribe.ino
+    Commands/
+        Commands.ino
 src/
     OhioIoT-Scaler.h
     controller/
