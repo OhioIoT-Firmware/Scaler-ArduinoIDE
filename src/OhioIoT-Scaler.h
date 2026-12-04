@@ -12,4 +12,5 @@
 #include "metrics/metrics.h"
 #include "monitor/monitor.h"
 #include "json/json.h"
+#include "ota/ota.h"
 #include "controller/controller.h"
