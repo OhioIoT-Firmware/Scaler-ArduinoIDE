@@ -16,7 +16,11 @@ static void _warn_left_out(const char * key) {
 }
 
 
-// a dropped last field still closes the object so earlier fields stay valid
+// if the buffer is about to get over-run, the field is dropped
+// what can go wrong:
+//   keys and text values are copied as-is. a " or \ inside one makes invalid json (for example a wifi name with a quote)
+//   start with an empty buffer. first_key appends, so leftover text in the buffer ends up in front of the {
+//   if the FIRST field doesn't fit, the { is dropped with it and later fields start with a comma
 static void _append_field(char * buffer, size_t capacity, JsonPlace place,
                           const char * key, const char * value, bool quote) {
 
@@ -81,29 +85,30 @@ void JSON::one_key(char * buffer, size_t buffer_size, const char * key, bool val
 }
 
 
-// 64 bytes holds a float with two decimal places
 
-void JSON::first_key(char * buffer, size_t buffer_size, const char * key, float value) {
+// a NaN or infinite float (for example a failed sensor read) prints as nan or inf, which is not valid json
+// formatted as float so the text fits tmp: dtostrf writes every whole-number digit, and a float has at most 39
+void JSON::first_key(char * buffer, size_t buffer_size, const char * key, double value) {
 	char tmp[64];
-	dtostrf(value, 0, 2, tmp);
+	dtostrf((float) value, 0, 2, tmp);
 	_append_field(buffer, buffer_size, JSON_FIRST, key, tmp, false);
 }
 
-void JSON::add_key(char * buffer, size_t buffer_size, const char * key, float value) {
+void JSON::add_key(char * buffer, size_t buffer_size, const char * key, double value) {
 	char tmp[64];
-	dtostrf(value, 0, 2, tmp);
+	dtostrf((float) value, 0, 2, tmp);
 	_append_field(buffer, buffer_size, JSON_NEXT, key, tmp, false);
 }
 
-void JSON::last_key(char * buffer, size_t buffer_size, const char * key, float value) {
+void JSON::last_key(char * buffer, size_t buffer_size, const char * key, double value) {
 	char tmp[64];
-	dtostrf(value, 0, 2, tmp);
+	dtostrf((float) value, 0, 2, tmp);
 	_append_field(buffer, buffer_size, JSON_LAST, key, tmp, false);
 }
 
-void JSON::one_key(char * buffer, size_t buffer_size, const char * key, float value) {
+void JSON::one_key(char * buffer, size_t buffer_size, const char * key, double value) {
 	char tmp[64];
-	dtostrf(value, 0, 2, tmp);
+	dtostrf((float) value, 0, 2, tmp);
 	_append_field(buffer, buffer_size, JSON_ONLY, key, tmp, false);
 }
 
@@ -129,6 +134,81 @@ void JSON::last_key(char * buffer, size_t buffer_size, const char * key, int val
 void JSON::one_key(char * buffer, size_t buffer_size, const char * key, int value) {
 	char tmp[16];
 	itoa(value, tmp, 10);
+	_append_field(buffer, buffer_size, JSON_ONLY, key, tmp, false);
+}
+
+
+void JSON::first_key(char * buffer, size_t buffer_size, const char * key, long value) {
+	char tmp[24];
+	ltoa(value, tmp, 10);
+	_append_field(buffer, buffer_size, JSON_FIRST, key, tmp, false);
+}
+
+void JSON::add_key(char * buffer, size_t buffer_size, const char * key, long value) {
+	char tmp[24];
+	ltoa(value, tmp, 10);
+	_append_field(buffer, buffer_size, JSON_NEXT, key, tmp, false);
+}
+
+void JSON::last_key(char * buffer, size_t buffer_size, const char * key, long value) {
+	char tmp[24];
+	ltoa(value, tmp, 10);
+	_append_field(buffer, buffer_size, JSON_LAST, key, tmp, false);
+}
+
+void JSON::one_key(char * buffer, size_t buffer_size, const char * key, long value) {
+	char tmp[24];
+	ltoa(value, tmp, 10);
+	_append_field(buffer, buffer_size, JSON_ONLY, key, tmp, false);
+}
+
+
+void JSON::first_key(char * buffer, size_t buffer_size, const char * key, unsigned int value) {
+	char tmp[24];
+	utoa(value, tmp, 10);
+	_append_field(buffer, buffer_size, JSON_FIRST, key, tmp, false);
+}
+
+void JSON::add_key(char * buffer, size_t buffer_size, const char * key, unsigned int value) {
+	char tmp[24];
+	utoa(value, tmp, 10);
+	_append_field(buffer, buffer_size, JSON_NEXT, key, tmp, false);
+}
+
+void JSON::last_key(char * buffer, size_t buffer_size, const char * key, unsigned int value) {
+	char tmp[24];
+	utoa(value, tmp, 10);
+	_append_field(buffer, buffer_size, JSON_LAST, key, tmp, false);
+}
+
+void JSON::one_key(char * buffer, size_t buffer_size, const char * key, unsigned int value) {
+	char tmp[24];
+	utoa(value, tmp, 10);
+	_append_field(buffer, buffer_size, JSON_ONLY, key, tmp, false);
+}
+
+
+void JSON::first_key(char * buffer, size_t buffer_size, const char * key, unsigned long value) {
+	char tmp[24];
+	ultoa(value, tmp, 10);
+	_append_field(buffer, buffer_size, JSON_FIRST, key, tmp, false);
+}
+
+void JSON::add_key(char * buffer, size_t buffer_size, const char * key, unsigned long value) {
+	char tmp[24];
+	ultoa(value, tmp, 10);
+	_append_field(buffer, buffer_size, JSON_NEXT, key, tmp, false);
+}
+
+void JSON::last_key(char * buffer, size_t buffer_size, const char * key, unsigned long value) {
+	char tmp[24];
+	ultoa(value, tmp, 10);
+	_append_field(buffer, buffer_size, JSON_LAST, key, tmp, false);
+}
+
+void JSON::one_key(char * buffer, size_t buffer_size, const char * key, unsigned long value) {
+	char tmp[24];
+	ultoa(value, tmp, 10);
 	_append_field(buffer, buffer_size, JSON_ONLY, key, tmp, false);
 }
 

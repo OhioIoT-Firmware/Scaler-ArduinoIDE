@@ -21,7 +21,6 @@ void OTA::_log_ota_status() {
     Serial.print("\tESP_OTA_IMG_ABORTED: "); Serial.println(ESP_OTA_IMG_ABORTED);
     
 
-
     const esp_partition_t *running_partition = esp_ota_get_running_partition();
     if (running_partition != NULL) {
         Serial.print("\t  .. running partition: type=");
@@ -36,7 +35,6 @@ void OTA::_log_ota_status() {
         Serial.println("\t  .. no running partition found");
     }
     
-
 
     const esp_partition_t *last_invalid_partition = esp_ota_get_last_invalid_partition();
     if (last_invalid_partition != NULL) {
@@ -63,8 +61,6 @@ void OTA::_log_ota_status() {
         Serial.print(ota_state);
     }
 
-
-    
 
 
     switch (ota_state) {

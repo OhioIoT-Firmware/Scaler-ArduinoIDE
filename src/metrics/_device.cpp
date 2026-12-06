@@ -29,8 +29,7 @@ void Metrics::_check_device(void) {
 	itoa(ESP.getCpuFreqMHz(), cpu_freq, 10);
 	itoa(ESP.getFlashChipSize() / (1024 * 1024), flash_chip_size, 10);
 
-	// reset reason is only valid for this boot
-	// strip the esp_rst_ prefix for the cloud
+	// strip the esp_rst_ prefix to send to the cloud
 	const char * reason = "UNKNOWN";
 	switch (esp_reset_reason()) {
 		case ESP_RST_POWERON:   reason = "POWERON";   break;

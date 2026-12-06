@@ -2,23 +2,22 @@
 
 #pragma once
 
-// ms to wait for accept before rolling back
+
 #ifndef ROLLBACK_THRESHOLD
 	#define ROLLBACK_THRESHOLD 600000
 #endif
 
-// per-read stall timeout in ms not a total deadline
+
 #ifndef OTA_SOCKET_TIMEOUT
 	#define OTA_SOCKET_TIMEOUT 10000
 #endif
 
-// total ota budget in ms  aborts a trickle that never stalls
+
 #ifndef OTA_MAX_DURATION
 	#define OTA_MAX_DURATION 300000
 #endif
 
 
-// https uses the ca cert  http is plain tcp for a local server
 #ifndef OTA_HOST
     #define OTA_HOST "https://ota.ohioiot.com"
 #endif

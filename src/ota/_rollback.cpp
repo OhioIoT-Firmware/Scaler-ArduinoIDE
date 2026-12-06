@@ -10,9 +10,13 @@
 static Preferences _prefs;
 
 
+// keep new firmware on trial until mark_firmware_as_valid() so a crash before then rolls back
+extern "C" bool verifyRollbackLater() { return true; }
+
+
 void OTA::set_ota_pending() {
 
-    // after a rollback the old image is already valid so partition state looks like a normal boot  ota_pending survives in nvs
+    // tells the next boot to report the ota result (accepted / rolled_back) to the app
 
     _prefs.begin("ota", false);
     _prefs.putBool("ota_pending", true);
@@ -41,7 +45,7 @@ void OTA::mark_firmware_as_valid() {
 }
 
 
-// accept on mqtt connect or a command if require_manual_firmware_accept is set
+// accept on mqtt connect or by command if REQUIRE_MANUAL_FIRMWARE_ACCEPT is set
 
 
 void OTA::rollback_and_reboot() {
@@ -51,7 +55,12 @@ void OTA::rollback_and_reboot() {
 
     esp_err_t err = esp_ota_mark_app_invalid_rollback_and_reboot();
 
-    // if rollback did not reboot do not leave the device armed
+    // only reached if the rollback failed (normally it reboots)
+	// clear the flag so the next boot doesn't report a fake result
+    _prefs.begin("ota", false);
+    _prefs.remove("ota_pending");
+    _prefs.end();
+
     Serial.print("\txx failed to mark app as invalid and reboot: ");
     Serial.println(esp_err_to_name(err));
 }
@@ -118,7 +127,8 @@ bool OTA::ota_was_pending_on_boot() {
 }
 
 
-// after a rollback the bootloader marks the bad image aborted or invalid
+// checks the other firmware slot: if it's marked INVALID or ABORTED, the update failed and we rolled back
+// only meaningful when the ota flag is set; the slot stays marked bad until the next update
 bool OTA::was_rolled_back() {
 
     const esp_partition_t * next = esp_ota_get_next_update_partition(NULL);

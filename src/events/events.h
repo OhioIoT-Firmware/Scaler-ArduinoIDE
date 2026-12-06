@@ -26,8 +26,8 @@ class Events
 
 	private:
 
-		bool _wifi_retries_dirty = false;
-		bool _wifi_drops_dirty   = false;
+		bool _wifi_retries_unsaved = false;
+		bool _wifi_drops_unsaved   = false;
 };
 
 extern Events events;

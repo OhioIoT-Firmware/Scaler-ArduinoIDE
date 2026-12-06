@@ -24,7 +24,7 @@ void Monitor::setup(int interval) {
 // if the boot packet never went out ship it on the first successful tick
 void Monitor::send_heartbeat() {
 
-	// rewind the timer on mqtt connect so the first heartbeat fires immediately
+	// restart the timer on mqtt connect so the first heartbeat fires immediately
 	if (mqtt.is_connected && !_mqtt_was_connected) {
 		_heartbeat_timer = millis() - _interval;
 		_heartbeat_counter = 0;

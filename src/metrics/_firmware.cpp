@@ -13,7 +13,7 @@
 
 void Metrics::_check_firmware(void) {
 
-	// gather the timestamp first so it is set even if the hash read fails
+	// gather the timestamp first, in case the hash read fails and stops the process
 	const esp_app_desc_t * desc = esp_app_get_description();
 	size_t built_len = strlcpy(fw_built, desc->date, sizeof(fw_built));
 	built_len = strlcat(fw_built, " ", sizeof(fw_built));

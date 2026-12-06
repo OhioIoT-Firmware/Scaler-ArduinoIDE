@@ -5,13 +5,10 @@
 #include <stddef.h>
 
 
-// command handler returns true if it claimed the message even on failure  write the reason into error  return false only if it is not yours
-
-using CommandHandler   = bool (*)(const char * name, const char * payload, char * error);
-using SettingsHandler  = bool (*)(const char * key,  const char * value);
-using OtaStartHandler  = void (*)(const char * group, const char * auth_key);
-using ActionHandler    = void (*)();
-using TrackedActionHandler = void (*)(const char * code);
+using CommandHandler   		= bool (*)(const char * name, const char * payload, char * error);
+using OtaStartHandler  		= void (*)(const char * group, const char * auth_key);
+using ActionHandler    		= void (*)();
+using TrackedActionHandler 	= void (*)(const char * code);
 
 
 class Router {
@@ -23,7 +20,6 @@ class Router {
 		static bool main_handler(char *, char *);
 
 
-		void set_settings_handler(SettingsHandler);
 		void set_command_handler(CommandHandler);
 		void set_ota_handler(OtaStartHandler);
 
@@ -34,13 +30,11 @@ class Router {
 		void set_ota_accept_handler(ActionHandler);
 		void set_ota_rollback_handler(ActionHandler);
 
-
-		// ota is per-device only at ~/~/ota/{group_name}  there is no group ota namespace
-
+		// ota is only sent to one device at a time: {prefix}/{device}/ota/{firmware_group}
+		// there is no topic that triggers ota on many devices at once
 
 	private:
 
-		SettingsHandler  _settings_handler      = nullptr;
 		CommandHandler   _command_handler       = nullptr;
 		OtaStartHandler  _ota_handler           = nullptr;
 		TrackedActionHandler _clear_counter_handler = nullptr;
