@@ -31,8 +31,6 @@
 #endif
 
 
-char wifi_ssid[WIFI_SSID_LEN];
-char wifi_pass[WIFI_PASS_LEN];
 
 
 Controller::Controller() {}
